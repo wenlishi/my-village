@@ -133,7 +133,7 @@ const terrain=new THREE.Mesh(tGeo,terrainMat);
 terrain.receiveShadow=true;
 scene.add(terrain);
 const img=new Image();
-img.onload=()=>{const t=new THREE.Texture(img);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;terrainMat.map=t;terrainMat.color.setHex(0xffffff);terrainMat.needsUpdate=true;};
+img.onload=()=>{const t=new THREE.Texture(img);t.needsUpdate=true;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;terrainMat.map=t;terrainMat.color.setHex(0xffffff);terrainMat.needsUpdate=true;};
 img.src='texture.jpg';
 
 function makeFacadeTexture(){
