@@ -1,0 +1,72 @@
+<view class="page review">
+
+  <view class="card rule" bindtap="toggleRule">
+    <text class="rule-label">怎么算</text>
+    <text class="rule-text">{{showRule?'至少 5 人投票才计结果；通过率 ≥80% 通过，≤40% 驳回，中间继续等人投票。':'5 人投票 · 80% 通过 · 40% 驳回'}}</text>
+    <text class="rule-go">{{showRule?'收起':'细看'}}</text>
+  </view>
+
+  <view class="empty" wx:if="{{!apps.length}}">这会儿没有申请，回头再来看看</view>
+
+  <view class="card app" wx:for="{{apps}}" wx:key="id">
+    <view class="app-head">
+      <view class="app-id">
+        <view class="app-name song">{{item.name}}</view>
+        <view class="app-meta">认领「{{item.house}}」户 · {{item.time}}</view>
+      </view>
+      <text class="app-state {{item.status}}">{{item.statusText}}</text>
+    </view>
+
+    <view class="trust" wx:if="{{item.votes.pass.length || item.votes.fail.length || item.comments.length}}">
+      <view class="trust-people" wx:if="{{item.votes.pass.length || item.votes.fail.length}}">
+        <text wx:if="{{item.votes.pass.length}}">{{item.votes.pass.join('、')}} 认可</text><text wx:if="{{item.votes.fail.length}}">；{{item.votes.fail.join('、')}} 不认</text>
+      </view>
+      <view class="cmt" wx:for="{{item.comments}}" wx:for-item="cm" wx:key="index"><text class="cmt-by">{{cm.by}}</text>{{cm.text}}</view>
+    </view>
+
+    <view class="voice" wx:if="{{item.method==='voice'}}" bindtap="playVoice" data-path="{{item.voicePath}}">
+      <view class="voice-wave">
+        <view class="wave-b" style="height:12rpx"></view>
+        <view class="wave-b" style="height:24rpx"></view>
+        <view class="wave-b" style="height:36rpx"></view>
+        <view class="wave-b" style="height:20rpx"></view>
+        <view class="wave-b" style="height:30rpx"></view>
+        <view class="wave-b" style="height:14rpx"></view>
+      </view>
+      <view class="voice-text">方言语音 · {{item.voiceSec}} 秒</view>
+      <text class="voice-go">听口音</text>
+    </view>
+
+    <view class="qa" wx:if="{{item.method==='qa'}}">
+      <block wx:for="{{item.answers}}" wx:for-item="ans" wx:for-index="ai" wx:key="ai">
+        <view class="qa-item">
+          <view class="qa-q">{{questions[ai].q}}</view>
+          <view class="qa-a">{{ans}}</view>
+        </view>
+      </block>
+    </view>
+
+    <view class="app-note" wx:if="{{item.note}}">{{item.note}}</view>
+
+    <view class="tally">
+      <view class="tally-row">
+        <text class="tally-n"><text class="tally-yes">{{item.votes.pass.length}}</text> 认可</text>
+        <text class="tally-n"><text class="tally-no">{{item.votes.fail.length}}</text> 不认</text>
+      </view>
+      <view class="bar"><view class="bar-fill" style="width:{{item.votes.pass.length>5?100:item.votes.pass.length*20}}%"></view><view class="bar-mark"></view></view>
+      <view class="tally-prog">{{item.progressText}}</view>
+    </view>
+
+    <view class="vrow" wx:if="{{item.canVote}}">
+      <button class="btn btn-primary vbtn" bindtap="vote" data-id="{{item.id}}" data-kind="pass">是村里人</button>
+      <button class="btn btn-line vbtn" bindtap="vote" data-id="{{item.id}}" data-kind="fail">不是</button>
+    </view>
+    <view class="voted" wx:elif="{{item.myVote}}">你投了：{{item.myVote==='pass'?'是村里人':'不是'}}</view>
+    <view class="voted" wx:elif="{{item.mine}}">这是你自己的申请，等其他村民来认</view>
+
+    <view class="crow">
+      <input class="cinp" placeholder="问一句，或说一句话" placeholder-class="ph" value="{{commentDraft[item.id]}}" data-id="{{item.id}}" bindinput="onCommentInput" confirm-type="send" bindconfirm="sendComment"/>
+      <button class="csend" bindtap="sendComment" data-id="{{item.id}}">发送</button>
+    </view>
+  </view>
+</view>

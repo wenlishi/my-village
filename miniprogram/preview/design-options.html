@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>首页三种主流方向 · 可看版</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#e7e5df;color:#191919;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;padding:28px 20px 50px;font-size:14px}
+  h1{font-size:19px;text-align:center;margin-bottom:6px}
+  .lead{text-align:center;color:#6b665c;font-size:13px;margin-bottom:24px}
+  .row{display:flex;gap:24px;overflow-x:auto;padding-bottom:16px;align-items:flex-start}
+  .unit{flex:0 0 340px}
+  .phone{width:340px;height:700px;background:#f5f5f5;border:1px solid #cfcbc2;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+  .status{height:26px;background:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 14px;font-size:11px;color:#191919}
+  .nav{height:42px;background:#fff;border-bottom:1px solid #ededed;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;position:relative}
+  .nav span:first-child{position:absolute;left:14px;font-size:18px;font-weight:400}
+  .body{flex:1;overflow-y:auto}
+  .body::-webkit-scrollbar{display:none}
+  .tab{height:56px;background:#fff;border-top:1px solid #e5e5e5;display:flex}
+  .tab div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;color:#888}
+  .tab div.on{color:#a8402c}
+  .tab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+  .tab div.on svg{fill:currentColor}
+  .cap{text-align:center;font-size:12px;color:#6b665c;margin-top:10px;line-height:1.7}
+  .cap b{display:block;font-size:14px;color:#191919;margin-bottom:2px}
+
+  /* A 微信原生列表 */
+  .search{margin:10px 12px;background:#fff;border-radius:8px;padding:10px 12px;color:#9a9a9a;font-size:13px}
+  .cells{margin:0 12px;background:#fff;border-radius:8px;overflow:hidden}
+  .cell{display:flex;align-items:center;padding:14px 14px;border-bottom:1px solid #f0f0f0;font-size:14px}
+  .cell:last-child{border-bottom:0}
+  .cell small{color:#9a9a9a;margin-left:8px;font-size:11px}
+  .cell i{margin-left:auto;color:#c4c4c4;font-style:normal;font-size:16px}
+  .sec-t{padding:18px 14px 8px;font-size:13px;color:#8a8a8a}
+  .postcard{background:#fff;border-radius:8px;margin:0 12px 8px;padding:13px 14px}
+  .postcard .h{font-size:14px;font-weight:600}
+  .postcard .h em{font-style:normal;font-size:11px;color:#a8402c;margin-left:8px;font-weight:400}
+  .postcard .h time{float:right;font-size:11px;color:#aaa;font-weight:400}
+  .postcard p{font-size:13px;color:#333;line-height:1.6;margin-top:6px}
+
+  /* B 卡片式 */
+  .banner{height:130px;position:relative;margin:10px 12px;border-radius:10px;overflow:hidden}
+  .banner img{width:100%;height:100%;display:block;object-fit:cover}
+  .banner div{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;background:rgba(0,0,0,.45);color:#fff;font-size:12px}
+  .entries{display:flex;gap:8px;padding:4px 12px 12px}
+  .entry{flex:1;background:#fff;border-radius:10px;padding:12px 4px;text-align:center;font-size:12px}
+  .entry span{display:block;width:26px;height:26px;margin:0 auto 6px;border-radius:8px;background:#f4e9e6}
+  .entry:nth-child(2) span{background:#e8f0ea}
+  .entry:nth-child(3) span{background:#f2eee4}
+  .card{background:#fff;border-radius:10px;margin:0 12px 10px;padding:14px}
+  .card .t{font-size:14px;font-weight:600;display:flex;align-items:center}
+  .card .t em{font-style:normal;font-size:11px;color:#a8402c;margin-left:8px;font-weight:400}
+  .card .t time{font-size:11px;color:#aaa;margin-left:auto;font-weight:400}
+  .card p{font-size:13px;line-height:1.6;margin-top:7px;color:#333}
+  .card .act{font-size:12px;color:#a8402c;margin-top:10px}
+
+  /* C 地图 + 主流外壳 */
+  .search2{margin:10px 12px;background:#fff;border:1px solid #e5e5e5;border-radius:6px;padding:10px 12px;color:#9a9a9a;font-size:13px;display:flex;justify-content:space-between}
+  .search2 b{color:#a8402c;font-weight:500}
+  .map{margin:0 12px;position:relative;border-radius:8px;overflow:hidden;background:#eee;padding-bottom:96.5%}
+  .map img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .pin{position:absolute;font-size:9px;background:rgba(255,255,255,.9);padding:3px 4px;transform:translate(-50%,-50%);white-space:nowrap}
+  .pin.on{background:#a8402c;color:#fff;font-size:11px;padding:5px 7px;z-index:3}
+  .sel{background:#fff;border-radius:8px;margin:10px 12px;padding:12px 14px}
+  .sel b{font-size:15px}
+  .sel p{font-size:12px;color:#888;margin:4px 0 10px}
+  .primary{background:#a8402c;color:#fff;border:0;border-radius:6px;width:100%;padding:11px;font-size:14px}
+</style>
+</head>
+<body>
+<h1>首页三种主流方向 · 可看版</h1>
+<p class="lead">三张都是 340px 宽的手机屏，内容用真实素材。看完告诉我选 A / B / C，或者哪里想混搭。</p>
+<div class="row">
+
+  <div class="unit">
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+      <div class="nav"><span>‹</span>我们的村子</div>
+      <div class="body">
+        <div class="search">搜索户名、动态</div>
+        <div class="cells">
+          <div class="cell">看三维村子<small>334 栋房</small><i>›</i></div>
+          <div class="cell">找我家在哪一户<small>33 户</small><i>›</i></div>
+          <div class="cell">进村申请<small>说方言或答题</small><i>›</i></div>
+          <div class="cell">审核广场<small>2 人等着认</small><i>›</i></div>
+        </div>
+        <div class="sec-t">村里最新</div>
+        <div class="postcard">
+          <div class="h">小店<em>新到零食</em><time>12:30</time></div>
+          <p>辣条、碎冰冰刚到货，放学来店里看看</p>
+        </div>
+        <div class="postcard">
+          <div class="h">第18户<em>自家消息</em><time>10:05</time></div>
+          <p>屋后橘子熟了，想吃的自己来摘，五块钱一兜</p>
+        </div>
+      </div>
+      <div class="tab">
+        <div class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>村子</div>
+        <div><svg viewBox="0 0 24 24"><path d="M20 15a3 3 0 01-3 3H8l-4 3V6a3 3 0 013-3h10a3 3 0 013 3z"/></svg>动态</div>
+        <div><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>我的</div>
+      </div>
+    </div>
+    <div class="cap"><b>A · 微信原生列表风</b>白底通栏、细分隔线、右箭头<br>最接近微信官方观感，克制、不花哨</div>
+  </div>
+
+  <div class="unit">
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+      <div class="nav"><span>‹</span>我们的村子</div>
+      <div class="body">
+        <div class="banner">
+          <img src="../images/cover.jpg" alt="村子航拍">
+          <div>航拍 · 点图看三维村子</div>
+        </div>
+        <div class="entries">
+          <div class="entry"><span></span>三维村庄</div>
+          <div class="entry"><span></span>找我家</div>
+          <div class="entry"><span></span>进村申请</div>
+        </div>
+        <div class="sec-t">各家动态</div>
+        <div class="card">
+          <div class="t">小店<em>新到零食</em><time>12:30</time></div>
+          <p>辣条、碎冰冰刚到货，放学来店里看看</p>
+          <div class="act">找这家 ›</div>
+        </div>
+        <div class="card">
+          <div class="t">第18户<em>自家消息</em><time>10:05</time></div>
+          <p>屋后橘子熟了，想吃的自己来摘，五块钱一兜</p>
+          <div class="act">找这家 ›</div>
+        </div>
+      </div>
+      <div class="tab">
+        <div class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>村子</div>
+        <div><svg viewBox="0 0 24 24"><path d="M20 15a3 3 0 01-3 3H8l-4 3V6a3 3 0 013-3h10a3 3 0 013 3z"/></svg>动态</div>
+        <div><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>我的</div>
+      </div>
+    </div>
+    <div class="cap"><b>B · 卡片式首页</b>航拍 banner + 三个入口 + 白色圆角卡片<br>像常见生活服务类小程序</div>
+  </div>
+
+  <div class="unit">
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+      <div class="nav"><span>‹</span>我们的村子</div>
+      <div class="body">
+        <div class="search2">找一个户名 <b>第18户</b></div>
+        <div class="map">
+          <img src="../images/plan.jpg" alt="村子平面图">
+          <div class="pin" style="left:31.8%;top:29.6%">小店</div>
+          <div class="pin" style="left:28.2%;top:34.3%">第11户</div>
+          <div class="pin on" style="left:46.8%;top:74%">第18户</div>
+          <div class="pin" style="left:30.2%;top:39.9%">第12户</div>
+          <div class="pin" style="left:52.1%;top:41.8%">第16户</div>
+        </div>
+        <div class="sel">
+          <b>第18户家</b>
+          <p>屋后橘子熟了，想吃的自己来摘</p>
+          <button class="primary">去「第18户」家 · 三维指路</button>
+        </div>
+        <div class="sec-t">村里最新</div>
+        <div class="postcard">
+          <div class="h">小店<em>新到零食</em><time>12:30</time></div>
+          <p>辣条、碎冰冰刚到货，放学来店里看看</p>
+        </div>
+      </div>
+      <div class="tab">
+        <div class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>村子</div>
+        <div><svg viewBox="0 0 24 24"><path d="M20 15a3 3 0 01-3 3H8l-4 3V6a3 3 0 013-3h10a3 3 0 013 3z"/></svg>动态</div>
+        <div><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>我的</div>
+      </div>
+    </div>
+    <div class="cap"><b>C · 地图 + 主流外壳</b>保留「找我家」地图首屏<br>外面套标准搜索栏、卡片信息、常规按钮</div>
+  </div>
+</div>
+</body>
+</html>

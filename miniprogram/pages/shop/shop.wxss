@@ -1,0 +1,11 @@
+/* 公公小卖部 · 卡片式 */
+.shop { padding-top: 20rpx; }
+.area { min-height: 150rpx; margin-top: 8rpx; line-height: 1.7; }
+.kinds { display: flex; flex-wrap: wrap; gap: 12rpx; margin: 18rpx 0; }
+.kind {
+  font-size: 22rpx; color: #777; background: #f5f5f5;
+  padding: 10rpx 18rpx; border-radius: 8rpx;
+}
+.kind.on { background: #fdf0ed; color: #a8402c; }
+.publish { width: 100%; }
+.no-margin { margin-left: 0; }

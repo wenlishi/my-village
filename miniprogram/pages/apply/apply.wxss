@@ -1,0 +1,34 @@
+/* 进村申请 · 卡片式表单 */
+.apply { padding-top: 20rpx; }
+.mine-row { display: flex; align-items: baseline; }
+.mine-label { font-size: 22rpx; color: #9a9a9a; margin-right: 16rpx; }
+.mine-status { font-size: 26rpx; font-weight: 600; color: #a8402c; }
+.mine-line { font-size: 24rpx; color: #555; margin-top: 10rpx; }
+.mine-btn { margin-top: 20rpx; width: 100%; }
+.sub-tip { font-size: 22rpx; color: #9a9a9a; margin-top: -6rpx; }
+.opt { font-size: 22rpx; color: #9a9a9a; font-weight: 400; margin-left: 12rpx; }
+
+.ways { margin-top: 8rpx; }
+.way { display: flex; align-items: center; padding: 20rpx 0; border-bottom: 1rpx solid #f2f2f2; }
+.way:last-child { border-bottom: none; }
+.radio-hide { position: absolute; opacity: 0; width: 1rpx; height: 1rpx; }
+.way-body { flex: 1; min-width: 0; }
+.way-title { font-size: 28rpx; color: #777; }
+.way-desc { font-size: 22rpx; color: #aaa; margin-top: 4rpx; }
+.way-dot {
+  width: 36rpx; height: 36rpx; border-radius: 50%;
+  border: 2rpx solid #ddd; flex-shrink: 0; margin-left: 20rpx;
+}
+.way.on .way-title { color: #191919; }
+.way.on .way-desc { color: #777; }
+.way.on .way-dot { border-color: #a8402c; background: #a8402c; box-shadow: inset 0 0 0 8rpx #fff; }
+
+.quote {
+  font-size: 26rpx; line-height: 1.8; color: #333;
+  padding: 14rpx 18rpx; background: #f9f9f9; border-radius: 10rpx; margin-top: 10rpx;
+}
+.rec { margin-top: 22rpx; width: 100%; }
+.rec-done { font-size: 22rpx; color: #a8402c; margin-top: 12rpx; text-align: center; }
+.qh { font-size: 22rpx; color: #9a9a9a; margin: 4rpx 0 10rpx; }
+.submit { width: 100%; margin-top: 16rpx; }
+.submit-note { text-align: center; margin-top: 14rpx; }

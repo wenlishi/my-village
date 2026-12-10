@@ -1,0 +1,47 @@
+# 大体积原始素材与压缩包（合计约 200MB，不进版本库）
+village-archive-clean.zip
+village-archive-clean/
+
+# 测绘/影像数据：只留本地，不进版本库
+# 三维场景与卫星纹理
+miniprogram/pkg3d/assets/data.js
+miniprogram/pkg3d/assets/routes.js
+miniprogram/pkg3d/assets/navi.js
+miniprogram/pkg3d/assets/texture.jpg
+miniprogram/pkg3d/assets/cover.jpg
+# 首页航拍与平面图
+miniprogram/images/cover.jpg
+miniprogram/images/plan.jpg
+# 户名坐标、演示数据
+miniprogram/utils/housepins.js
+# 本地私密名单（真实户名/坐标，仅本地保留）
+miniprogram/utils/private-data.js
+server/data/private-houses.json
+# 浏览器预览里的数据副本与存档
+miniprogram/preview/data.js
+miniprogram/preview/texture.jpg
+miniprogram/preview/village-archive-v11.html
+
+# 本地工作记录（日志/记忆），不进版本库
+.workbud*/
+
+# macOS / Windows 系统文件
+.DS_Store
+Thumbs.db
+*.swp
+
+# 微信开发者工具本地私有配置（若生成）
+miniprogram/project.private.config.json
+miniprogram/.idea/
+miniprogram/.vscode/
+
+# 后端：依赖、运行时数据、密钥、上传的语音
+server/node_modules/
+server/data/*.db
+server/data/*.db-*
+server/uploads/*
+!server/uploads/.gitkeep
+server/.env
+
+# 文档：含村庄背景与部署细节，不进公开仓库
+*.md

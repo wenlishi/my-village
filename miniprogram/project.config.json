@@ -1,0 +1,15 @@
+{
+  "description": "村子三维模型 · 微信小程序体验版（Three.js / WebGL）",
+  "appid": "touristappid",
+  "projectname": "village3d-miniprogram",
+  "compileType": "miniprogram",
+  "libVersion": "3.4.0",
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": false,
+    "ignoreUploadUnusedFiles": true
+  },
+  "condition": {}
+}

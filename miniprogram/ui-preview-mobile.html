@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>我们的村子 · 手机端 UI 预览</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{background:#dedcd6;color:#191919;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;padding-bottom:40px}
+  .top{position:sticky;top:0;z-index:9;background:#fff;border-bottom:1px solid #e6e6e6;padding:12px 14px 10px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+  .top h1{font-size:16px;font-weight:600;text-align:center}
+  .top p{text-align:center;font-size:11px;color:#9a9a9a;margin-top:3px}
+  .chips{display:flex;gap:6px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chips a{flex:0 0 auto;text-decoration:none;color:#555;background:#f5f5f5;border-radius:20px;padding:7px 13px;font-size:12px}
+  .chips a.on{background:#a8402c;color:#fff}
+  .wrap{max-width:400px;margin:0 auto;padding:16px 12px 0}
+  .label{display:flex;align-items:baseline;gap:8px;margin:6px 2px 8px}
+  .label b{font-size:13px}
+  .label span{font-size:11px;color:#8c877b}
+  .label i{margin-left:auto;font-style:normal;font-size:11px;color:#b0aca3}
+
+  .phone{background:#f5f5f5;border:1px solid #cfcbc2;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 6px 20px rgba(0,0,0,.07)}
+  .status{height:28px;background:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 16px;font-size:11px;font-weight:600}
+  .nav{height:44px;background:#fff;border-bottom:1px solid #ededed;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;position:relative}
+  .nav span:first-child{position:absolute;left:14px;font-size:20px;font-weight:400}
+  .body{height:600px;overflow-y:auto;padding:12px;background:#f5f5f5}
+  .body::-webkit-scrollbar{display:none}
+  .tab{height:58px;background:#fff;border-top:1px solid #e5e5e5;display:flex;padding-bottom:env(safe-area-inset-bottom)}
+  .tab div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;color:#888}
+  .tab div.on{color:#a8402c}
+  .tab svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+
+  .card{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px}
+  .card.tight{padding:0;overflow:hidden}
+  .card-t{font-size:15px;font-weight:600;margin-bottom:10px}
+  .cell{display:flex;align-items:center;padding:14px;border-bottom:1px solid #f2f2f2;font-size:14px}
+  .cell:last-child{border-bottom:0}
+  .cell small{color:#9a9a9a;margin-left:8px;font-size:11px}
+  .cell i{margin-left:auto;color:#c4c4c4;font-style:normal}
+  .sec-t{padding:10px 2px 8px;font-size:12px;color:#9a9a9a;display:flex;justify-content:space-between}
+  .banner{height:140px;position:relative;border-radius:12px;overflow:hidden}
+  .banner img{width:100%;height:100%;display:block;object-fit:cover}
+  .banner div{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;background:rgba(0,0,0,.45);color:#fff;font-size:12px}
+  .entries{display:flex;gap:8px;margin:10px 0}
+  .entry{flex:1;background:#fff;border-radius:12px;padding:12px 4px;text-align:center;font-size:12px}
+  .entry img{width:27px;height:27px;display:block;margin:0 auto 6px}
+  .postcard{background:#fff;border-radius:12px;padding:14px;margin-bottom:10px}
+  .postcard .h{font-size:14px;font-weight:600}
+  .postcard .h em{font-style:normal;font-size:11px;color:#a8402c;background:#fdf0ed;padding:2px 7px;border-radius:5px;margin-left:8px;font-weight:400}
+  .postcard .h time{float:right;font-size:11px;color:#aaa;font-weight:400}
+  .postcard p{font-size:13px;color:#333;line-height:1.6;margin-top:7px}
+  .postcard .act{font-size:12px;color:#a8402c;margin-top:10px}
+  .btn{display:block;width:100%;background:#a8402c;color:#fff;border:0;border-radius:8px;padding:11px;font-size:14px}
+  .picker{background:#f5f5f5;border-radius:8px;padding:10px 12px;font-size:13px;display:flex;justify-content:space-between}
+  .picker span{color:#a8402c}
+  .area{height:66px;border:1px solid #e5e5e5;border-radius:8px;margin:10px 0;padding:10px;font-size:12px;color:#b0b0b0}
+  .kinds{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+  .kind{font-size:11px;color:#777;background:#f5f5f5;padding:7px 11px;border-radius:7px}
+  .kind.on{background:#fdf0ed;color:#a8402c}
+  .who-name{font-size:26px;font-weight:600}
+  .who-role{font-size:12px;color:#9a9a9a;margin-top:4px}
+  .rule{display:flex;gap:8px;font-size:11px;color:#777;align-items:baseline}
+  .rule b{color:#a8402c}.rule span{flex:1}.rule em{font-style:normal;color:#a8402c}
+  .app-name{font-size:19px;font-weight:600}
+  .app-meta{font-size:11px;color:#9a9a9a;margin-top:3px}
+  .state{font-size:11px;background:#f5f5f5;color:#9a9a9a;padding:3px 8px;border-radius:6px;margin-left:auto}
+  .trust{margin-top:12px;padding:11px 12px;background:#faf8f4;border-radius:9px;font-size:12px}
+  .trust .cmt{font-size:11px;color:#555;margin-top:6px}
+  .trust .cmt b{color:#a8402c}
+  .voice{margin-top:12px;padding:11px;background:#f5f5f5;border-radius:9px;display:flex;align-items:center;gap:9px;font-size:12px}
+  .wave{display:flex;align-items:center;gap:3px;height:17px}.wave i{width:3px;background:#a8402c}
+  .voice span{flex:1}.voice em{font-style:normal;color:#a8402c;font-size:11px}
+  .note{font-size:11px;color:#777;background:#f9f9f9;padding:10px;border-radius:8px;margin-top:10px}
+  .tally{display:flex;gap:20px;font-size:11px;color:#8a8a8a;margin-top:12px}
+  .tally strong{font-size:19px;color:#191919;margin-right:3px}
+  .bar{height:4px;background:#ededed;border-radius:3px;margin-top:8px;position:relative}
+  .bar div{height:100%;background:#3d6b4c;border-radius:3px}
+  .bar:after{content:"";position:absolute;left:80%;top:-2px;width:1px;height:8px;background:#191919}
+  .vrow{display:flex;gap:8px;margin-top:12px}
+  .vrow button{flex:1;padding:10px;font-size:13px;border:1px solid #ddd;background:#fff;border-radius:8px;color:#191919}
+  .vrow button:first-child{background:#a8402c;border-color:#a8402c;color:#fff}
+  .inp{background:#f5f5f5;border-radius:8px;padding:10px;font-size:12px;color:#b0b0b0;margin-top:12px;display:flex;justify-content:space-between}
+  .inp span{color:#a8402c}
+
+  .stage{height:600px;background:#2b3033;overflow:hidden;position:relative}
+  .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.6}
+  .panel{position:absolute;left:12px;top:12px;width:196px;background:rgba(18,20,22,.9);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px;color:#ece8de;font-size:11px}
+  .panel h4{font-size:14px;margin-bottom:5px}.panel p{color:#b9b4a9;line-height:1.6}.panel .go{display:inline-block;background:#a8402c;padding:6px 10px;border-radius:6px;margin-top:6px;color:#fff}
+  .bub{position:absolute;background:#a8402c;color:#fff;font-size:10px;padding:5px 9px;border-radius:5px}
+  .bub.s{background:rgba(18,20,22,.9);border:1px solid rgba(255,255,255,.2)}
+  .hint{font-size:11px;color:#8c877b;text-align:center;margin:12px 0 4px;line-height:1.7}
+  .hint a{color:#a8402c}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>我们的村子 · UI 预览</h1>
+  <p>卡片式 · 三 tab · 真名真数据</p>
+  <div class="chips">
+    <a href="#s1">村子</a><a href="#s2">动态</a><a href="#s3">我的</a><a href="#s4">审核</a><a href="#s5">三维</a>
+  </div>
+</div>
+<div class="wrap">
+
+  <div class="label" id="s1"><b>1 · 村子 tab</b><span>航拍 banner + 三入口 + 最新动态</span><i>首屏</i></div>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+    <div class="nav"><span>‹</span>我们的村子</div>
+    <div class="body">
+      <div class="banner"><img src="images/cover.jpg" alt="村子航拍"><div>航拍 · 点图看三维村子</div></div>
+      <div class="entries">
+        <div class="entry"><img src="images/entry-3d.png">三维村庄</div>
+        <div class="entry"><img src="images/entry-home.png">找我家</div>
+        <div class="entry"><img src="images/entry-apply.png">进村申请</div>
+      </div>
+      <div class="sec-t"><span>村里最新</span><span>3 条</span></div>
+      <div class="postcard">
+        <div class="h">公公<em>新到零食</em><time>12:30</time></div>
+        <p>辣条、碎冰冰刚到货，放学来店里看看</p><div class="act">找这家 ›</div>
+      </div>
+      <div class="postcard">
+        <div class="h">第17户<em>自家消息</em><time>10:05</time></div>
+        <p>屋后橘子熟了，想吃的自己来摘，五块钱一兜</p><div class="act">找这家 ›</div>
+      </div>
+    </div>
+    <div class="tab">
+      <div class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>村子</div>
+      <div><svg viewBox="0 0 24 24"><path d="M20 15a3 3 0 01-3 3H8l-4 3V6a3 3 0 013-3h10a3 3 0 013 3z"/></svg>动态</div>
+      <div><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>我的</div>
+    </div>
+  </div>
+
+  <div class="label" id="s2"><b>2 · 动态 tab</b><span>小卖部入口 + 发布卡 + 动态流</span></div>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+    <div class="nav"><span>‹</span>全村动态</div>
+    <div class="body">
+      <div class="card tight"><div class="cell">公公的小卖部<small>1 条上新</small><i>›</i></div></div>
+      <div class="card">
+        <div class="card-t">写一条</div>
+        <div class="picker">以「公公」的名义<span>换</span></div>
+        <div class="area">如：家里母猪下崽了，要小猪的来看</div>
+        <div class="kinds"><span class="kind on">自家消息</span><span class="kind">新到货</span><span class="kind">帮带东西</span><span class="kind">找人帮忙</span></div>
+        <button class="btn">发布</button>
+      </div>
+      <div class="sec-t"><span>村里最新</span><span>3 条</span></div>
+      <div class="postcard">
+        <div class="h">公公<em>新到零食</em><time>12:30</time></div>
+        <p>辣条、碎冰冰刚到货，放学来店里看看</p><div class="act">找这家 ›</div>
+      </div>
+      <div class="postcard">
+        <div class="h">第17户<em>自家消息</em><time>10:05</time></div>
+        <p>屋后橘子熟了，想吃的自己来摘，五块钱一兜</p><div class="act">找这家 ›</div>
+      </div>
+    </div>
+    <div class="tab">
+      <div><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>村子</div>
+      <div class="on"><svg viewBox="0 0 24 24"><path d="M20 15a3 3 0 01-3 3H8l-4 3V6a3 3 0 013-3h10a3 3 0 013 3z"/></svg>动态</div>
+      <div><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>我的</div>
+    </div>
+  </div>
+
+  <div class="label" id="s3"><b>3 · 我的 tab</b><span>身份卡 + 标准列表行</span></div>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+    <div class="nav"><span>‹</span>我的</div>
+    <div class="body">
+      <div class="card"><div class="who-name">国平</div><div class="who-role">种子村民 · 能审后来的人</div></div>
+      <div class="card tight"><div class="cell">要审的<small>第10户家小儿子 等人</small><i>2 人 ›</i></div></div>
+      <div class="card tight"><div class="cell">公公<small>已进村</small><i>›</i></div></div>
+      <div class="card tight"><div class="cell">三维看整个村子<small>334 栋房 · 33 户人家</small><i>›</i></div></div>
+    </div>
+    <div class="tab">
+      <div><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>村子</div>
+      <div><svg viewBox="0 0 24 24"><path d="M20 15a3 3 0 01-3 3H8l-4 3V6a3 3 0 013-3h10a3 3 0 013 3z"/></svg>动态</div>
+      <div class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>我的</div>
+    </div>
+  </div>
+
+  <div class="label" id="s4"><b>4 · 审核广场</b><span>二级页 · 信任信息前置</span></div>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+    <div class="nav"><span>‹</span>审核广场</div>
+    <div class="body">
+      <div class="card rule"><b>怎么算</b><span>5 人投票 · 80% 通过 · 40% 驳回</span><em>细看</em></div>
+      <div class="card">
+        <div style="display:flex;align-items:flex-start"><div><div class="app-name">第10户家小儿子</div><div class="app-meta">认领「第10户」户 · 昨天 20:14</div></div><span class="state">审核中</span></div>
+        <div class="trust">第4户、第17户、第11户 认可；第22户 不认<div class="cmt"><b>第17户</b>这口音一听就是他，没错</div></div>
+        <div class="voice"><div class="wave"><i style="height:6px"></i><i style="height:12px"></i><i style="height:17px"></i><i style="height:9px"></i><i style="height:14px"></i><i style="height:7px"></i></div><span>方言语音 · 18 秒</span><em>听口音</em></div>
+        <div class="note">在南昌上班，过年回来待到初七</div>
+        <div class="tally"><span><strong>4</strong>认可</span><span><strong>1</strong>不认</span></div>
+        <div class="bar"><div style="width:80%"></div></div>
+        <div class="vrow"><button>是村里人</button><button>不是</button></div>
+        <div class="inp">问一句，或说一句话<span>发送</span></div>
+      </div>
+    </div>
+    <div class="tab"><div style="visibility:hidden">村子</div></div>
+  </div>
+
+  <div class="label" id="s5"><b>5 · 三维村庄</b><span>二级页 · 真实模型效果图</span></div>
+  <div class="phone">
+    <div class="status" style="background:#14171a;color:#fff"><span>9:41</span><span>●●● 100%</span></div>
+    <div class="nav" style="background:#14171a;color:#ece8de;border-bottom-color:#2a2d30"><span>‹</span>三维村庄</div>
+    <div class="stage">
+      <img src="images/cover.jpg" alt="三维场景">
+      <div class="panel">
+        <h4>村子三维模型</h4>
+        <p>单指旋转 · 双指缩放/平移 · 点房子查户</p>
+        <div class="go">自动巡游</div>
+      </div>
+      <div class="bub" style="left:40%;top:38%">公公 · 新到零食</div>
+      <div class="bub s" style="left:58%;top:55%">第17户家</div>
+    </div>
+  </div>
+  <p class="hint">这一屏是静态效果图。真实三维模型：<a href="http://127.0.0.1:8099/village.html" target="_blank">在本机打开 →</a><br>需先启动本地服务，手机访问要用电脑的局域网地址。</p>
+
+</div>
+<script>
+  var links=[].slice.call(document.querySelectorAll('.chips a'));
+  var ids=links.map(function(a){return a.getAttribute('href').slice(1)});
+  var obs=new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(e.isIntersecting){
+        var i=ids.indexOf(e.target.id);
+        if(i>=0){links.forEach(function(a,j){a.classList.toggle('on',j===i)})}
+      }
+    })
+  },{rootMargin:'-20% 0px -70% 0px'});
+  ids.forEach(function(id){var el=document.getElementById(id);if(el)obs.observe(el)});
+</script>
+</body>
+</html>

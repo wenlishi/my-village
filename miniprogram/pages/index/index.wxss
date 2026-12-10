@@ -1,0 +1,33 @@
+/* 首页 B：航拍 banner + 三入口 + 真实动态卡片 */
+.index { padding-top: 20rpx; }
+
+.find { display: flex; align-items: center; gap: 16rpx; margin-bottom: 16rpx; }
+.find-inp {
+  flex: 1; min-width: 0; background: #f5f5f5;
+  border: 1rpx solid #e5e5e5; border-radius: 8rpx;
+  padding: 16rpx 20rpx; font-size: 27rpx; color: #191919;
+}
+.find-n { font-size: 22rpx; color: #9a9a9a; flex-shrink: 0; }
+
+.plan { position: relative; width: 100%; padding-bottom: 96.5%; background: #f0f0f0; border-radius: 10rpx; overflow: hidden; }
+.plan-img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.dot {
+  position: absolute; width: 8rpx; height: 8rpx;
+  margin: -4rpx 0 0 -4rpx; border-radius: 50%; background: #191919;
+}
+.pin {
+  position: absolute; font-size: 19rpx; line-height: 1;
+  padding: 7rpx 9rpx; color: #191919;
+  background: rgba(255, 255, 255, 0.92); white-space: nowrap;
+}
+.pin.on { background: #a8402c; color: #fff; font-size: 24rpx; padding: 10rpx 14rpx; z-index: 5; }
+
+.houses { white-space: nowrap; padding: 18rpx 0 4rpx; }
+.house {
+  display: inline-block; padding: 12rpx 16rpx; margin-right: 12rpx;
+  background: #f5f5f5; border-radius: 8rpx; font-size: 23rpx; color: #4a4a4a;
+}
+.house.on { background: #a8402c; color: #fff; }
+.map-go { width: 100%; margin-top: 20rpx; }
+
+.to3d { width: 100%; margin-top: 12rpx; }

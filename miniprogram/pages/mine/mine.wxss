@@ -1,0 +1,4 @@
+/* 我的 tab · 卡片式 */
+.mine { padding-top: 20rpx; }
+.who-name { font-size: 40rpx; font-weight: 600; line-height: 1.3; }
+.who-role { font-size: 23rpx; color: #9a9a9a; margin-top: 8rpx; }

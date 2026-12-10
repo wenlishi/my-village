@@ -1,0 +1,129 @@
+.stage { position: fixed; left: 0; top: 0; width: 100%; height: 100%; background: #14171a; }
+.gl { width: 100%; height: 100%; display: block; }
+
+/* 浮层：平涂深色 + 一根细线，不做玻璃拟态、不做内高光 */
+.panel, .card, .mbar, .gbar {
+  background: rgba(18, 20, 22, 0.88);
+  border: 1rpx solid rgba(255, 255, 255, 0.16);
+  color: #ece8de;
+}
+
+.panel {
+  position: absolute; top: 20rpx; left: 20rpx; width: 336rpx;
+  border-radius: 6rpx; padding: 24rpx; z-index: 10;
+}
+.h1 {
+  font-size: 30rpx;
+  font-weight: 700;
+  letter-spacing: 3rpx;
+}
+.sub { font-size: 20rpx; color: #a6a297; margin: 10rpx 0 18rpx; line-height: 1.6; }
+.cbg { display: flex; flex-wrap: wrap; gap: 10rpx 18rpx; margin-bottom: 18rpx; }
+.cb { font-size: 24rpx; display: flex; align-items: center; }
+.cb checkbox { transform: scale(0.78); }
+.picker {
+  background: transparent;
+  border: none;
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.24);
+  border-radius: 0;
+  padding: 12rpx 0;
+  font-size: 24rpx;
+  margin-bottom: 18rpx;
+}
+.srow { display: flex; align-items: center; gap: 10rpx; margin-bottom: 18rpx; }
+.sl { font-size: 23rpx; color: #c9c5ba; white-space: nowrap; }
+.slider { flex: 1; margin: 0; }
+
+/* 主按钮：平涂朱砂 */
+.tbtn {
+  width: 100%;
+  background: #a8402c;
+  color: #fffdf8;
+  font-size: 26rpx;
+  border-radius: 6rpx;
+  padding: 14rpx 0;
+  line-height: 1.5;
+  letter-spacing: 2rpx;
+}
+.tbtn.on { background: #ebe7dd; color: #24211c; }
+.mrow { display: flex; gap: 12rpx; margin-top: 12rpx; }
+.mbtn {
+  flex: 1;
+  background: transparent;
+  color: #d6d2c7;
+  border: 1rpx solid rgba(255, 255, 255, 0.22);
+  font-size: 25rpx;
+  border-radius: 6rpx;
+  padding: 10rpx 0;
+  line-height: 1.6;
+}
+.mbtn.on { background: #ebe7dd; border-color: #ebe7dd; color: #24211c; }
+.note {
+  font-size: 19rpx; color: #9a968b; line-height: 1.6;
+  margin-top: 16rpx; padding-top: 12rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.12);
+}
+
+/* 房屋信息卡 */
+.card {
+  position: absolute; top: 20rpx; right: 20rpx; width: 320rpx;
+  border-radius: 6rpx; padding: 24rpx; z-index: 10;
+}
+.cardX { position: absolute; top: 12rpx; right: 18rpx; color: #a6a297; font-size: 26rpx; padding: 6rpx; }
+.cardT { font-size: 29rpx; font-weight: 700; margin-bottom: 14rpx; padding-right: 40rpx; letter-spacing: 2rpx; }
+.cardL { font-size: 24rpx; line-height: 1.8; color: #d6d2c7; display: flex; align-items: center; }
+.sw { width: 20rpx; height: 20rpx; margin-right: 10rpx; border: 1rpx solid rgba(255, 255, 255, 0.4); }
+.cardF { font-size: 19rpx; color: #9a968b; margin-top: 14rpx; line-height: 1.55; }
+
+/* 量测条 */
+.mbar {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: 26rpx;
+  border-radius: 6rpx; padding: 14rpx 20rpx; z-index: 11;
+  display: flex; align-items: center; gap: 20rpx; max-width: 92%;
+}
+.mt { font-size: 25rpx; white-space: nowrap; color: #ece8de; }
+.mb { display: flex; gap: 10rpx; }
+.mbb {
+  background: transparent; color: #d6d2c7;
+  border: 1rpx solid rgba(255, 255, 255, 0.22); font-size: 23rpx;
+  border-radius: 6rpx; padding: 0 16rpx; line-height: 2;
+}
+
+/* 指路条：左侧朱砂线标示 */
+.gbar {
+  position: absolute; left: 20rpx; right: 20rpx;
+  bottom: calc(20rpx + env(safe-area-inset-bottom));
+  border-radius: 6rpx; padding: 20rpx 22rpx 20rpx 26rpx; color: #ece8de;
+  border-left: 6rpx solid #a8402c;
+}
+.gbarT { font-size: 26rpx; margin-bottom: 16rpx; line-height: 1.5; }
+.gbarBtns { display: flex; gap: 14rpx; }
+.gb1 { flex: 1; background: #a8402c; color: #fffdf8; font-size: 25rpx; border-radius: 6rpx; padding: 12rpx 0; }
+.gb2 { flex: 1; background: transparent; color: #d6d2c7; border: 1rpx solid rgba(255, 255, 255, 0.22); font-size: 25rpx; border-radius: 6rpx; padding: 12rpx 0; }
+
+/* 动态气泡卡片 */
+.shopItem { border-top: 1rpx solid rgba(255, 255, 255, 0.12); padding: 14rpx 0; }
+.shopRow { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8rpx; }
+.ptag2 { font-size: 21rpx; color: #e0a093; }
+.ptime2 { font-size: 21rpx; color: #9a968b; }
+.shopText { font-size: 25rpx; line-height: 1.6; color: #ece8de; }
+.shopGo { margin-top: 16rpx; background: #a8402c; color: #fffdf8; font-size: 25rpx; border-radius: 6rpx; padding: 12rpx 0; }
+.shopGo.alt2 { background: transparent; color: #d6d2c7; border: 1rpx solid rgba(255, 255, 255, 0.22); margin-top: 10rpx; }
+.icGo { margin-top: 16rpx; background: #a8402c; color: #fffdf8; font-size: 24rpx; border-radius: 6rpx; padding: 12rpx 0; }
+
+/* 加载 */
+.loading {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  background: #14171a; color: #c9c5ba;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28rpx; z-index: 20;
+}
+.loading text::before {
+  content: ""; display: inline-block; vertical-align: -6rpx;
+  width: 28rpx; height: 28rpx; border-radius: 50%;
+  border: 3rpx solid rgba(255, 255, 255, 0.18);
+  border-top-color: #a8402c;
+  animation: spin 0.8s linear infinite;
+  margin-right: 16rpx;
+}
+@keyframes spin { to { transform: rotate(360deg); } }

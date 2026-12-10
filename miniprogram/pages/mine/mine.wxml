@@ -1,0 +1,38 @@
+<view class="page mine">
+
+  <view class="card">
+    <view class="who-name song">{{user.name}}</view>
+    <view class="who-role">{{roleText}}</view>
+  </view>
+
+  <view class="card tight" wx:if="{{seed}}" bindtap="goReview">
+    <view class="item">
+      <view class="item-body">
+        <view class="item-title">要审的</view>
+        <view class="item-desc">{{pendingFirst}}{{pending?' 等人等着认':'这会儿没有申请'}}</view>
+      </view>
+      <text class="item-go">{{pending}} 人</text>
+      <text class="arrow">›</text>
+    </view>
+  </view>
+
+  <view class="card tight" bindtap="goApply">
+    <view class="item">
+      <view class="item-body">
+        <view class="item-title">{{mine?mine.house:'我的申请'}}</view>
+        <view class="item-desc">{{mine?myStatus:'还没申请进村'}}</view>
+      </view>
+      <text class="arrow">›</text>
+    </view>
+  </view>
+
+  <view class="card tight" bindtap="goVillage">
+    <view class="item">
+      <view class="item-body">
+        <view class="item-title">三维看整个村子</view>
+        <view class="item-desc">334 栋房 · 33 户人家</view>
+      </view>
+      <text class="arrow">›</text>
+    </view>
+  </view>
+</view>

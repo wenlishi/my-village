@@ -1,0 +1,66 @@
+<view class="stage">
+  <canvas type="webgl" id="webgl" class="gl"
+    bindtouchstart="onTouchStart" bindtouchmove="onTouchMove"
+    bindtouchend="onTouchEnd" bindtouchcancel="onTouchEnd"></canvas>
+
+  <view class="panel">
+    <view class="h1">村子三维模型</view>
+    <view class="sub">单指旋转 · 双指缩放/平移 · 点房子查户</view>
+    <checkbox-group class="cbg" bindchange="onLayers">
+      <label class="cb"><checkbox value="b" checked="{{layers.b}}" color="#a8402c"/>建筑</label>
+      <label class="cb"><checkbox value="w" checked="{{layers.w}}" color="#a8402c"/>水面</label>
+      <label class="cb"><checkbox value="t" checked="{{layers.t}}" color="#a8402c"/>树木</label>
+      <label class="cb"><checkbox value="n" checked="{{layers.n}}" color="#a8402c"/>户名标签</label>
+    </checkbox-group>
+    <picker mode="selector" range="{{hhNames}}" value="{{hhIdx}}" bindchange="onPickHh">
+      <view class="picker">{{hhNames[hhIdx]}}</view>
+    </picker>
+    <view class="srow"><text class="sl">地形夸张 {{exagg}}×</text>
+      <slider class="slider" min="0" max="6" step="0.5" value="{{exagg}}" bindchange="onExagg" block-size="18" activeColor="#a8402c"/>
+    </view>
+    <button class="tbtn {{tourOn?'on':''}}" bindtap="onTour">{{tourOn?'停止巡游':'自动巡游'}}</button>
+    <view class="mrow">
+      <button class="mbtn {{measureMode==='dist'?'on':''}}" bindtap="onMeasureDist">量距离</button>
+      <button class="mbtn {{measureMode==='area'?'on':''}}" bindtap="onMeasureArea">量面积</button>
+    </view>
+    <view class="note">地形来自公开 DEM（约 30 米分辨率），层高按村里实拍照片标定，为示意值、非实测。</view>
+  </view>
+
+  <view class="card" wx:if="{{showInfo}}">
+    <view class="cardX" bindtap="onCloseInfo">✕</view>
+    <view class="cardT">{{icTitle}}</view>
+    <view class="cardL" wx:for="{{icLines}}" wx:key="index"><view wx:if="{{item.sw}}" class="sw" style="background:{{item.sw}}"></view><text>{{item.t}}</text></view>
+    <view class="cardF">每户按其 KML 点位就近匹配 1~2 栋；未标注的房屋属其他村民。层数为估算。</view>
+    <button class="icGo" wx:if="{{icHouse}}" bindtap="onGuideFromInfo">带我去{{icHouse}}家</button>
+  </view>
+
+  <view class="card" wx:if="{{showShop}}">
+    <view class="cardX" bindtap="onCloseShop">✕</view>
+    <view class="cardT">{{shopTitle}}</view>
+    <view class="shopItem" wx:for="{{shopLines}}" wx:key="index">
+      <view class="shopRow"><text class="ptag2">{{item.tag}}</text><text class="ptime2">{{item.time}}</text></view>
+      <view class="shopText">{{item.t}}</view>
+    </view>
+    <button class="shopGo" bindtap="goFeed">全村动态 / 发布消息</button>
+    <button class="shopGo alt2" bindtap="onGuideFromCard">带我去这家</button>
+  </view>
+
+  <view class="gbar" wx:if="{{showGuide}}">
+    <view class="gbarT">{{guideText}}</view>
+    <view class="gbarBtns">
+      <button class="gb1" bindtap="openNavi">地图导航</button>
+      <button class="gb2" bindtap="endGuide">结束指路</button>
+    </view>
+  </view>
+
+  <view class="mbar" wx:if="{{measureMode}}">
+    <text class="mt">{{measureText}}</text>
+    <view class="mb">
+      <button class="mbb" bindtap="onMeasureUndo">撤销</button>
+      <button class="mbb" bindtap="onMeasureFinish">完成</button>
+      <button class="mbb" bindtap="onMeasureClear">清除</button>
+    </view>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}"><text>{{loadMsg}}</text></view>
+</view>

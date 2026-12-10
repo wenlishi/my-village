@@ -1,0 +1,21 @@
+{
+  "name": "my-village-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "我们的村子 · 小程序后端（Node.js + Express + SQLite）",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node --no-warnings src/server.js",
+    "dev": "node --watch --no-warnings src/server.js",
+    "init-db": "node --no-warnings src/db.js --init"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "multer": "^2.5.0"
+  }
+}

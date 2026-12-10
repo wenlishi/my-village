@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>村子三维模型 · 浏览器预览</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:#0b1310;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  #app{position:relative;width:100%;height:100%}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  .panel{position:absolute;top:16px;left:16px;width:290px;z-index:10;
+    background:rgba(14,26,21,.86);border:1px solid rgba(255,255,255,.14);
+    border-radius:14px;padding:16px 18px;color:#eaf3ec;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 36px rgba(0,0,0,.32)}
+  .title{font-size:16px;font-weight:700;display:flex;align-items:center}
+  .title:before{content:"";width:5px;height:16px;border-radius:3px;background:#d8a13a;margin-right:8px}
+  .sub{font-size:11px;color:#9fb6a6;margin:6px 0 12px;line-height:1.6}
+  .layers{display:flex;flex-wrap:wrap;gap:6px 12px;margin-bottom:12px}
+  .layers label{font-size:12px;display:flex;align-items:center;cursor:pointer}
+  .layers input{accent-color:#3f8b68;margin-right:4px}
+  .row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .row span{font-size:12px;color:#c4d6c9;white-space:nowrap}
+  input[type=range]{flex:1;accent-color:#d8a13a}
+  select{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);
+    border-radius:8px;padding:8px 10px;color:#eaf3ec;font-size:12px;margin-bottom:10px}
+  select option{background:#14231c}
+  .btns{display:flex;gap:8px}
+  .btn{flex:1;background:linear-gradient(135deg,#3f8b68,#2f6b52);color:#fff;
+    border:0;border-radius:8px;padding:9px 0;font-size:12px;cursor:pointer}
+  .btn.alt{background:rgba(255,255,255,.09);color:#dce9df}
+  .note{font-size:10px;color:#8fa79a;line-height:1.6;margin-top:12px;
+    border-top:1px solid rgba(255,255,255,.1);padding-top:10px}
+  .hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:10;
+    background:rgba(14,26,21,.86);border:1px solid rgba(255,255,255,.14);
+    border-radius:10px;padding:9px 18px;color:#dce9df;font-size:12px;white-space:nowrap}
+  #loading{position:absolute;inset:0;background:#0b1310;display:flex;align-items:center;
+    justify-content:center;flex-direction:column;color:#cfe0d4;font-size:14px;z-index:20}
+  .spin{width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,255,255,.2);
+    border-top-color:#d8a13a;animation:s .8s linear infinite;margin-bottom:12px}
+  @keyframes s{to{transform:rotate(360deg)}}
+  .badge{position:absolute;top:16px;right:16px;z-index:10;background:rgba(14,26,21,.86);
+    border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px 14px;
+    color:#cfe0d4;font-size:11px;line-height:1.7;text-align:right}
+  .badge b{color:#f0c878;font-size:13px}
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="c"></canvas>
+  <div id="loading"><div class="spin"></div>正在加载村子数据…</div>
+
+  <div class="panel">
+    <div class="title">村子三维模型</div>
+    <div class="sub">卫星影像提取 · 拖动旋转 · 滚轮缩放 · 右键平移 · 点房子看信息</div>
+    <div class="layers">
+      <label><input type="checkbox" id="lb" checked>建筑</label>
+      <label><input type="checkbox" id="lw" checked>水面</label>
+      <label><input type="checkbox" id="lt" checked>树木</label>
+      <label><input type="checkbox" id="ln">户名标签</label>
+    </div>
+    <div class="row"><span>地形夸张</span><input type="range" id="ex" min="0" max="6" step="0.5" value="3"><span id="exv">3×</span></div>
+    <select id="house"><option value="">选择一户，飞过去看…</option></select>
+    <div class="btns">
+      <button class="btn" id="tour">▶ 自动巡游</button>
+      <button class="btn alt" id="reset">重置视角</button>
+    </div>
+    <div class="note">地形来自公开 DEM（约 30 米分辨率），层高按村里实拍照片标定，为示意值、非实测。</div>
+  </div>
+
+  <div class="badge">
+    <b>334</b> 栋房屋 · <b>33</b> 户人家<br>
+    <b>2673</b> 棵树 · 卫星纹理 1440px
+  </div>
+  <div class="hint" id="hint">按住左键拖动旋转 · 滚轮缩放 · 右键拖动平移</div>
+</div>
+
+<script src="libs/three.min.js"></script>
+<script>
+// 村庄数据用 module.exports 导出，在浏览器中先造一个 module 对象
+window.module = { exports: {} };
+</script>
+<script src="data.js"></script>
+<script>
+const D = window.module.exports;
+const WM = D.bbox_m[0], DM = D.bbox_m[1], G = D.grid, H0 = D.hmin;
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1310);
+scene.fog = new THREE.Fog(0x0b1310, 1800, 4200);
+const camera = new THREE.PerspectiveCamera(50, 1, 1, 8000);
+
+scene.add(new THREE.HemisphereLight(0xcfe5ff, 0x54503a, 0.95));
+const sun = new THREE.DirectionalLight(0xfff2dd, 1.6);
+sun.position.set(-600, 900, -350);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-800; sun.shadow.camera.right=800;
+sun.shadow.camera.top=800; sun.shadow.camera.bottom=-800;
+sun.shadow.camera.far=3000; sun.shadow.bias=-0.0006;
+sun.target.position.set(WM/2,0,DM/2);
+scene.add(sun); scene.add(sun.target);
+
+const gB=new THREE.Group(), gW=new THREE.Group(), gT=new THREE.Group(), gN=new THREE.Group(), gSel=new THREE.Group();
+scene.add(gB); scene.add(gW); scene.add(gT); scene.add(gN); scene.add(gSel);
+
+function groundH(x,z){
+  const fx=Math.max(0,Math.min(1,x/WM))*(G-1), fz=Math.max(0,Math.min(1,z/DM))*(G-1);
+  const i=Math.floor(fx), j=Math.floor(fz), dx=fx-i, dz=fz-j;
+  const i1=Math.min(i+1,G-1), j1=Math.min(j+1,G-1);
+  const a=D.heights[j][i], b=D.heights[j][i1], c=D.heights[j1][i], d=D.heights[j1][i1];
+  return (a*(1-dx)*(1-dz)+b*dx*(1-dz)+c*(1-dx)*dz+d*dx*dz)-H0;
+}
+
+let K=3;
+const tGeo=new THREE.BufferGeometry();
+{
+  const pos=[],uv=[],idx=[];
+  for(let j=0;j<G;j++)for(let i=0;i<G;i++){pos.push(WM*i/(G-1),0,DM*j/(G-1));uv.push(i/(G-1),1-j/(G-1));}
+  for(let j=0;j<G-1;j++)for(let i=0;i<G-1;i++){const a=j*G+i,b=a+1,c=a+G,d=c+1;idx.push(a,c,b,b,c,d);}
+  tGeo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  tGeo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  tGeo.setIndex(idx);
+}
+const terrainMat=new THREE.MeshStandardMaterial({color:0x8a9663,roughness:1,metalness:0});
+const terrain=new THREE.Mesh(tGeo,terrainMat);
+terrain.receiveShadow=true;
+scene.add(terrain);
+const img=new Image();
+img.onload=()=>{const t=new THREE.Texture(img);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;terrainMat.map=t;terrainMat.color.setHex(0xffffff);terrainMat.needsUpdate=true;};
+img.src='texture.jpg';
+
+function makeFacadeTexture(){
+  const cv=document.createElement('canvas');cv.width=cv.height=256;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#f4f1ea';ctx.fillRect(0,0,256,256);
+  for(let i=0;i<900;i++){ctx.fillStyle='rgba(0,0,0,'+(Math.random()*0.035)+')';ctx.fillRect(Math.random()*256,Math.random()*256,2,2);}
+  const g=ctx.createLinearGradient(0,0,0,44);g.addColorStop(0,'rgba(74,62,45,0.20)');g.addColorStop(1,'rgba(74,62,45,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,256,44);
+  ctx.fillStyle='#dcdcdc';ctx.fillRect(72,64,112,120);
+  const gl=ctx.createLinearGradient(0,72,0,176);gl.addColorStop(0,'#6d8aa5');gl.addColorStop(0.5,'#3a5069');gl.addColorStop(1,'#55748f');
+  ctx.fillStyle=gl;ctx.fillRect(80,72,96,104);
+  ctx.fillStyle='rgba(255,255,255,0.16)';ctx.beginPath();ctx.moveTo(88,176);ctx.lineTo(128,72);ctx.lineTo(152,72);ctx.lineTo(112,176);ctx.fill();
+  ctx.fillStyle='#d5d5d5';ctx.fillRect(124,72,7,104);ctx.fillRect(80,118,96,6);
+  const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1/3.6,1/3.3);t.encoding=THREE.sRGBEncoding;
+  return t;
+}
+const facadeTex=makeFacadeTexture();
+const matCache={};
+function matsFor(color){
+  if(matCache[color])return matCache[color];
+  const r=parseInt(color.slice(1,3),16),g=parseInt(color.slice(3,5),16),b=parseInt(color.slice(5,7),16);
+  const wallC=new THREE.Color((r*.38+240*.62)/255,(g*.38+238*.62)/255,(b*.38+232*.62)/255);
+  const wall=new THREE.MeshStandardMaterial({map:facadeTex,color:wallC,roughness:.94});
+  const roof=new THREE.MeshStandardMaterial({color:new THREE.Color(r/255,g/255,b/255).multiplyScalar(.72),roughness:.94});
+  matCache[color]={wall,roof,cap:new THREE.MeshStandardMaterial({color:0xb8b8b0,roughness:1})};
+  return matCache[color];
+}
+
+D.buildings.forEach((b,bi)=>{
+  const sh=new THREE.Shape();
+  b.pts.forEach((p,i)=>{const X=p[0],Y=-p[1];if(i)sh.lineTo(X,Y);else sh.moveTo(X,Y);});
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:b.h,bevelEnabled:false});
+  geo.rotateX(-Math.PI/2);
+  const m=matsFor(b.c);
+  const mesh=new THREE.Mesh(geo,[m.cap,m.wall]);
+  mesh.castShadow=true;mesh.receiveShadow=true;
+  const cx=b.pts.reduce((s,p)=>s+p[0],0)/b.pts.length;
+  const cz=b.pts.reduce((s,p)=>s+p[1],0)/b.pts.length;
+  mesh.userData={gy:groundH(cx,cz),bi,house:b.hh||''};
+  gB.add(mesh);
+  const sh2=new THREE.Shape();
+  b.pts.forEach((p,i)=>{const X=cx+(p[0]-cx)*1.05,Y=-(cz+(p[1]-cz)*1.05);if(i)sh2.lineTo(X,Y);else sh2.moveTo(X,Y);});
+  const sg=new THREE.ExtrudeGeometry(sh2,{depth:.35,bevelEnabled:false});sg.rotateX(-Math.PI/2);
+  const slab=new THREE.Mesh(sg,m.cap);slab.castShadow=true;
+  slab.userData={gy:mesh.userData.gy,top:b.h-.05,bi,house:b.hh||''};
+  gB.add(slab);
+});
+
+{
+  const wg=D.watergrid, cell=wg.cell;
+  const pos=[],idx=[];
+  wg.rows.forEach((row)=>{
+    const z=row[0], spans=row[1];
+    spans.forEach((sp)=>{
+      const x1=sp[0],x2=sp[1];
+      const base=pos.length/3;
+      pos.push(x1,0,z,x2,0,z,x2,0,z+cell,x1,0,z+cell);
+      idx.push(base,base+2,base+1,base,base+3,base+2);
+    });
+  });
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  geo.setIndex(idx);geo.computeVertexNormals();
+  const wmesh=new THREE.Mesh(geo,new THREE.MeshPhongMaterial({color:0x2b6cb0,specular:0xaad4ff,shininess:70,transparent:true,opacity:.9,side:THREE.DoubleSide}));
+  wmesh.receiveShadow=true;
+  gW.add(wmesh);
+  window._waterGeo=geo;
+}
+
+{
+  const trunkGeo=new THREE.CylinderGeometry(.16,.26,1.9,5,1,true);trunkGeo.translate(0,.95,0);
+  const canGeo=new THREE.IcosahedronGeometry(2.3,0);canGeo.scale(1,1.25,1);canGeo.translate(0,3.9,0);
+  const pos=[],nor=[],col=[],meta=[];
+  const push=(geo,tx,tz,s,gy,color)=>{
+    const p=geo.getAttribute('position'),n=geo.getAttribute('normal'),ix=geo.getIndex();
+    const cnt=ix?ix.count:p.count;
+    for(let k=0;k<cnt;k++){
+      const vi=ix?ix.getX(k):k;
+      pos.push(tx+p.getX(vi)*s,p.getY(vi)*s,tz+p.getZ(vi)*s);
+      nor.push(n.getX(vi),n.getY(vi),n.getZ(vi));
+      col.push(color.r,color.g,color.b);
+      meta.push(gy,p.getY(vi)*s);
+    }
+  };
+  const trunkCol=new THREE.Color(.42,.29,.20),canCol=new THREE.Color();
+  D.trees.forEach((t,i)=>{
+    const s=.75+((i*37)%10)/10*.8;
+    const gy=groundH(t[0],t[1]);
+    push(trunkGeo,t[0],t[1],s,gy,trunkCol);
+    canCol.setHSL(.29+((i*13)%10)/10*.05,.5,.15+((i*29)%10)/10*.1);
+    push(canGeo,t[0],t[1],s,gy,canCol);
+  });
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  geo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}));
+  mesh.castShadow=true;gT.add(mesh);
+  window._treeGeo=geo;window._treeMeta=new Float32Array(meta);
+}
+
+function labelSprite(text){
+  const cv=document.createElement('canvas');cv.width=256;cv.height=64;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='rgba(8,14,24,0.72)';
+  ctx.beginPath();ctx.moveTo(40,8);ctx.lineTo(216,8);ctx.quadraticCurveTo(228,8,228,20);
+  ctx.lineTo(228,44);ctx.quadraticCurveTo(228,56,216,56);ctx.lineTo(40,56);
+  ctx.quadraticCurveTo(28,56,28,44);ctx.lineTo(28,20);ctx.quadraticCurveTo(28,8,40,8);ctx.fill();
+  ctx.font='600 32px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle='#fff';ctx.fillText(text,128,34);
+  const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));
+  sp.scale.set(30,7.5,1);return sp;
+}
+(D.labels||[]).forEach(L=>{
+  const sp=labelSprite(L.n);
+  sp.position.set(L.x,0,L.z);
+  sp.userData={gy:groundH(L.x,L.z),bh:L.bh||0};
+  gN.add(sp);
+});
+
+function applyExagg(k){
+  K=k;
+  const p=tGeo.getAttribute('position');
+  for(let j=0;j<G;j++)for(let i=0;i<G;i++)p.setY(j*G+i,(D.heights[j][i]-H0)*k);
+  p.needsUpdate=true;tGeo.computeVertexNormals();
+  gB.children.forEach(m=>{m.position.y=m.userData.gy*k+(m.userData.top||0);});
+  const wp=window._waterGeo.getAttribute('position');
+  const base=window._waterBase||(window._waterBase=Float32Array.from(wp.array));
+  for(let i=0;i<wp.count;i++)wp.setY(i,groundH(base[i*3],base[i*3+2])*k+.45);
+  wp.needsUpdate=true;window._waterGeo.computeVertexNormals();
+  const tp=window._treeGeo.getAttribute('position'),meta=window._treeMeta;
+  for(let i=0;i<tp.count;i++)tp.setY(i,meta[i*2]*k+meta[i*2+1]);
+  tp.needsUpdate=true;
+  gN.children.forEach(sp=>{sp.position.y=sp.userData.gy*k+sp.userData.bh+8;});
+  const sel=gSel.children[0];
+  if(sel&&sel.userData.gy!==undefined)sel.position.y=sel.userData.gy*k+2;
+}
+applyExagg(3);
+
+const ctl={target:new THREE.Vector3(WM/2,0,DM/2),radius:772,theta:0,phi:.635};
+function updateCam(){
+  const x=ctl.target.x+ctl.radius*Math.sin(ctl.phi)*Math.cos(ctl.theta);
+  const y=ctl.target.y+ctl.radius*Math.cos(ctl.phi);
+  const z=ctl.target.z+ctl.radius*Math.sin(ctl.phi)*Math.sin(ctl.theta);
+  camera.position.set(x,y,z);camera.lookAt(ctl.target);
+}
+updateCam();
+
+function resize(){
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if(canvas.width!==w||canvas.height!==h){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+}
+
+let drag=null,autoTour=false;
+canvas.addEventListener('pointerdown',e=>{
+  drag={x:e.clientX,y:e.clientY,btn:e.button,moved:0};
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  drag.moved+=Math.abs(dx)+Math.abs(dy);
+  if(drag.btn===0||e.buttons===1){
+    ctl.theta-=dx*.006;
+    ctl.phi=Math.max(.08,Math.min(1.5,ctl.phi-dy*.004));
+  }else{
+    const s=ctl.radius*.0015;
+    const right=new THREE.Vector3().subVectors(camera.position,ctl.target).cross(new THREE.Vector3(0,1,0)).normalize();
+    ctl.target.addScaledVector(right,-dx*s);
+    ctl.target.z+=dy*s;
+  }
+  drag.x=e.clientX;drag.y=e.clientY;
+  updateCam();
+});
+canvas.addEventListener('pointerup',e=>{
+  if(drag&&drag.btn===0&&drag.moved<6)pickHouse(e.clientX,e.clientY);
+  drag=null;
+});
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('wheel',e=>{
+  e.preventDefault();
+  ctl.radius=Math.max(120,Math.min(2200,ctl.radius*(1+Math.sign(e.deltaY)*.1)));
+  updateCam();
+},{passive:false});
+
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+function pickHouse(px,py){
+  const r=canvas.getBoundingClientRect();
+  mouse.x=((px-r.left)/r.width)*2-1;
+  mouse.y=-((py-r.top)/r.height)*2+1;
+  ray.setFromCamera(mouse,camera);
+  const hits=ray.intersectObjects(gB.children,false);
+  if(!hits.length){gSel.clear();return;}
+  const m=hits[0].object;
+  gSel.clear();
+  const box=new THREE.BoxHelper(m,0xf0c878);
+  gSel.add(box);
+  const h=m.userData.house;
+  document.getElementById('hint').textContent=h?('这是「'+h+'」家的房子 · 点面板下拉可飞过去'):'这栋房子未标注户主（属其他村民）';
+}
+
+document.getElementById('lb').onchange=e=>gB.visible=e.target.checked;
+document.getElementById('lw').onchange=e=>gW.visible=e.target.checked;
+document.getElementById('lt').onchange=e=>gT.visible=e.target.checked;
+document.getElementById('ln').onchange=e=>gN.visible=e.target.checked;
+document.getElementById('ex').oninput=e=>{document.getElementById('exv').textContent=e.target.value+'×';applyExagg(+e.target.value);};
+
+const hhMap={};
+D.buildings.forEach(b=>{if(b.hh){(hhMap[b.hh]=hhMap[b.hh]||[]).push(b);}});
+const sel=document.getElementById('house');
+Object.keys(hhMap).sort().forEach(n=>{
+  const o=document.createElement('option');o.value=n;o.textContent=n+'（'+hhMap[n].length+' 栋）';sel.appendChild(o);
+});
+let fly=null;
+sel.onchange=e=>{
+  const n=e.target.value;if(!n)return;
+  const b=hhMap[n][0];
+  const x=b.pts.reduce((s,p)=>s+p[0],0)/b.pts.length;
+  const z=b.pts.reduce((s,p)=>s+p[1],0)/b.pts.length;
+  const gy=groundH(x,z);
+  fly={t:0,fromPos:camera.position.clone(),toPos:new THREE.Vector3(x-42,gy*K+52,z+62),
+       fromTg:ctl.target.clone(),toTg:new THREE.Vector3(x,gy*K+7,z)};
+};
+document.getElementById('tour').onclick=e=>{
+  autoTour=!autoTour;
+  e.target.textContent=autoTour?'⏸ 停止巡游':'▶ 自动巡游';
+};
+document.getElementById('reset').onclick=()=>{
+  fly=null;autoTour=false;document.getElementById('tour').textContent='▶ 自动巡游';
+  ctl.target.set(WM/2,0,DM/2);ctl.radius=772;ctl.theta=0;ctl.phi=.635;updateCam();
+};
+
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(fly){
+    fly.t+=dt/1.2;
+    const u=fly.t>=1?1:(1-Math.pow(1-fly.t,3));
+    camera.position.lerpVectors(fly.fromPos,fly.toPos,u);
+    ctl.target.lerpVectors(fly.fromTg,fly.toTg,u);
+    camera.lookAt(ctl.target);
+    if(fly.t>=1){fly=null;ctl.radius=camera.position.distanceTo(ctl.target);}
+  }else{
+    if(autoTour)ctl.theta+=dt*.12;
+    updateCam();
+  }
+  resize();
+  renderer.render(scene,camera);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+document.getElementById('loading').style.display='none';
+</script>
+</body>
+</html>

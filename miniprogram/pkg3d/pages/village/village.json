@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "三维村庄",
+  "navigationBarBackgroundColor": "#14171a",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#14171a",
+  "disableScroll": true,
+  "usingComponents": {}
+}

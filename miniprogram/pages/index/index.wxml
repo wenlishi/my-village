@@ -1,0 +1,60 @@
+<view class="page index">
+
+  <view class="banner" bindtap="goVillage">
+    <image src="/images/cover.jpg" mode="aspectFill"/>
+    <view class="banner-t">航拍 · 点图看三维村子</view>
+  </view>
+
+  <view class="entry-grid">
+    <view class="entry" bindtap="goVillage">
+      <image class="entry-img" src="/images/entry-3d.png" mode="aspectFit"/>
+      <text>三维村庄</text>
+    </view>
+    <view class="entry" bindtap="toggleMap">
+      <image class="entry-img" src="/images/entry-home.png" mode="aspectFit"/>
+      <text>找我家</text>
+    </view>
+    <view class="entry" bindtap="goApply">
+      <image class="entry-img" src="/images/entry-apply.png" mode="aspectFit"/>
+      <text>进村申请</text>
+    </view>
+  </view>
+
+  <view class="card map-card" wx:if="{{showMap}}">
+    <view class="find">
+      <input class="find-inp" placeholder="找一个户名" placeholder-class="ph" value="{{query}}" bindinput="onSearch"/>
+      <text class="find-n" wx:if="{{query}}">{{shownPins.length}} 户</text>
+    </view>
+    <view class="plan">
+      <image class="plan-img" src="/images/plan.jpg" mode="aspectFit"/>
+      <view class="dot" wx:for="{{shownPins}}" wx:key="n" style="left:{{item.x}}%;top:{{item.y}}%"></view>
+      <view class="pin {{picked===item.n?'on':''}}"
+            wx:for="{{shownPins}}" wx:key="n"
+            style="left:{{item.x}}%;top:{{item.y}}%;transform:translate(calc(-50% + {{item.dx}}rpx), calc(-50% + {{item.dy}}rpx))"
+            data-house="{{item.n}}" bindtap="pickHouse">{{item.n}}</view>
+    </view>
+    <scroll-view class="houses" scroll-x="true" wx:if="{{!query}}">
+      <view class="house {{picked===item.n?'on':''}}"
+            wx:for="{{pins}}" wx:key="n"
+            data-house="{{item.n}}" bindtap="pickHouse">{{item.n}}</view>
+    </scroll-view>
+    <button wx:if="{{picked}}" class="btn btn-primary map-go" bindtap="flyHome">去「{{picked}}」家 · 三维指路</button>
+  </view>
+
+  <view class="sec">
+    <text class="sec-name">村里最新</text>
+    <text class="sec-more">{{posts.length}} 条</text>
+  </view>
+
+  <view class="post" wx:for="{{posts}}" wx:key="id">
+    <view class="post-head">
+      <text class="post-house song">{{item.house}}</text>
+      <text class="post-kind">{{item.tag}}</text>
+      <text class="post-time">{{item.time}}</text>
+    </view>
+    <view class="post-text">{{item.text}}</view>
+    <view class="post-act" data-house="{{item.house}}" bindtap="findHouse">找这家 ›</view>
+  </view>
+
+  <button class="btn btn-line to3d" bindtap="goVillage">去三维村里看气泡</button>
+</view>
